@@ -142,6 +142,27 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,32vw,430px);ga
 .pick small{font-size:14px;color:var(--soft);font-weight:500}
 .dlg .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
 .dlg .ghost{color:var(--plum)}
+
+.item{scroll-margin-top:8px}
+.cue{display:none;align-items:flex-start;gap:8px;margin:14px 0 2px 76px;padding:6px 14px 6px 6px;border-radius:14px;background:#f1e6d0;color:#6f6458;font-size:14px;font-weight:500;line-height:1.35;text-align:left;width:fit-content;max-width:calc(100% - 76px)}
+.cue svg{width:22px;height:22px;flex:none;fill:#fff;background:#b9ab95;border-radius:50%;padding:4px}
+.cue:hover{background:#eadcc0}
+.cue b{font-weight:600;white-space:nowrap}
+.cue i{font-style:normal;color:#4a4239;font-family:var(--read);font-size:16px}
+.cue>span{padding-top:1px}
+.list.solo .item:not(.mine){display:none}
+.list.solo .item.mine .cue{display:flex}
+.prog.solo .ticks button:not(.mine):not(.endt){opacity:.18;pointer-events:none}
+.turn.listen{background:#fff;color:var(--plum)}
+.step{margin:18px 0 10px;font-weight:600;font-size:17px;color:var(--ink)}
+.step:first-of-type{margin-top:0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mode{display:grid;gap:4px;text-align:left;padding:16px 18px;border-radius:18px;background:var(--plum);color:var(--paper)}
+.mode b{font-size:19px;font-weight:600}
+.mode span{font:400 16px/1.35 var(--read);color:#ddd5f6}
+.mode:hover{background:var(--plum3)}
+.mode[aria-pressed=true]{box-shadow:0 0 0 4px var(--gold)}
+.mode:disabled{opacity:.35;cursor:default}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* narrow screens: stage sticks to the top, script scrolls under it */
 @media (max-width:879px){
@@ -167,7 +188,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,32vw,430px);ga
   <button class="hbtn home" id="homeBtn" aria-label="Back to the start page"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg><span class="hide-sm">Start page</span></button>
   <div class="brand"><span class="pill">Readers' Theater</span><h1>The New Story</h1></div>
   <div class="seg" role="group" aria-label="Reading speed"><button id="spN" aria-pressed="true">Normal</button><button id="spS" aria-pressed="false">Slow</button></div>
-  <button class="hbtn" id="partBtn"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z"/></svg><span id="partLbl">My part</span></button>
+  <button class="hbtn" id="partBtn"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z"/></svg><span id="partLbl">Practice</span></button>
   <button class="hbtn iconbtn" id="fsBtn" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
   <a class="hbtn iconbtn" id="newTab" href="#" target="_blank" rel="noopener" aria-label="Open in a new tab" hidden><svg viewBox="0 0 24 24"><path d="M14 3v2h3.6l-9.8 9.8 1.4 1.4L19 6.4V10h2V3h-7zM19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7z"/></svg></a>
  </header>
@@ -194,7 +215,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,32vw,430px);ga
    </div>
   </section>
   <section class="script" aria-label="Script">
-   <div class="shead"><h2>Script</h2><p>Tap a line to hear it</p></div>
+   <div class="shead"><h2 id="sTitle">Script</h2><p id="sHint">Tap a line to hear it</p></div>
    <div class="list" id="list"></div>
   </section>
  </main>
@@ -220,10 +241,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,32vw,430px);ga
 
 <div class="ov" id="partOv" hidden role="dialog" aria-modal="true" aria-labelledby="partTitle">
  <div class="dlg">
-  <h2 id="partTitle">Which part are you?</h2>
-  <p>The story stops on your lines so you can read them out loud.</p>
+  <h2 id="partTitle">Practice a part</h2>
+  <p class="step">1. Who are you?</p>
   <div class="picks" id="picks"></div>
-  <div class="row"><button class="btn ghost" id="noPart">Just listen, no part</button><button class="btn" id="partClose">Close</button></div>
+  <p class="step">2. How do you want to practice?</p>
+  <div class="modes">
+   <button class="mode" data-m="mine" disabled><b>Practice my lines</b><span>See and hear only your lines. Listen to each one, then say it yourself.</span></button>
+   <button class="mode" data-m="cast" disabled><b>Rehearse with the cast</b><span>Everyone else reads their lines. The story stops so you can read yours.</span></button>
+  </div>
+  <div class="row"><button class="btn ghost" id="noPart">Just listen, no part</button><button class="btn" id="partClose">Cancel</button></div>
  </div>
 </div>
 <div class="sr" aria-live="polite" id="live"></div>
@@ -288,10 +314,10 @@ $("#coverImg").src = img("cover");
 // ---------- saved settings (this browser only)
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem("newstory-v1") || "{}"); } catch(e) {}
-const save = () => { try { localStorage.setItem("newstory-v1", JSON.stringify({i:cur, part, slow, note:noteEl ? noteEl.value : ""})); } catch(e) {} };
+const save = () => { try { localStorage.setItem("newstory-v1", JSON.stringify({i:cur, part, mode, slow, note:noteEl ? noteEl.value : ""})); } catch(e) {} };
 
 // ---------- state
-let cur = -1, part = saved.part || null, slow = !!saved.slow, auto = false, timer = 0, subDone = false, curPage = 0, wholePage = false;
+let cur = -1, part = saved.part || null, mode = saved.mode === "mine" ? "mine" : "cast", slow = !!saved.slow, auto = false, timer = 0, subDone = false, curPage = 0, wholePage = false, cuePlaying = false;
 
 // ---------- stage layers
 const layers = {};
@@ -356,79 +382,105 @@ new ResizeObserver(() => { if (lastView) place(layers[lastView[0]], lastView, nu
 
 // ---------- script list
 const ticks = [];
-list.innerHTML = L.map((l, i) => `<button class="ln" id="ln${i}" data-i="${i}" style="--c:${CH[l[0]].c}">
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const tail = t => { const w = t.replace(/ \. \. \./g, "\u2026").replace(/\s+/g, " ").split(" "); return (w.length > 7 ? "…" : "") + w.slice(-7).join(" "); };
+list.innerHTML = L.map((l, i) => `<div class="item" id="it${i}">
+  ${i === 0 ? `<span class="cue"><span><b>You start the play!</b></span></span>` : `<button class="cue" data-c="${i - 1}" aria-label="Hear the line before yours">${PLAY}<span><b>After ${CH[L[i-1][0]].name}:</b> <i>“${tail(L[i-1][1])}”</i></span></button>`}
+  <button class="ln" id="ln${i}" data-i="${i}" style="--c:${CH[l[0]].c}">
   <img src="${av(l[0])}" alt="">
   <span><span class="who">${CH[l[0]].name}<span class="tag" hidden>My part</span><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span></span>
-  <span class="txt">${l[1]}</span></span></button>`).join("") +
+  <span class="txt">${l[1]}</span></span></button></div>`).join("") +
  `<div class="endc" id="ln${END}"><h3>Make It Your Own</h3><p>What do you think the Narrator will say next? Type it in the speech bubble!</p>
   <h3 class="tip">Performance Tip</h3><p>Listen to others as they read. This will help you keep your place in the script.</p>
   <div class="row"><button class="btn" id="again"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>Read it again</button>
   <button class="btn ghost" id="again2">Practice a part</button>
   <button class="btn ghost" id="toStart"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>Start page</button></div></div>`;
 list.addEventListener("click", e => {
+  const c = e.target.closest("button.cue");
+  if (c) { clearTimeout(timer); playClip(+c.dataset.c, true); return; }
   const b = e.target.closest(".ln"); if (!b) return;
-  stopAuto(); go(+b.dataset.i, true);
+  clearTimeout(timer); go(+b.dataset.i, true);
 });
 // progress ticks grouped by page
 const prog = $("#prog");
 prog.innerHTML = [1,2,3,4].map(p => {
   const idx = L.map((l,i) => l[2] === p ? i : -1).filter(i => i >= 0);
   return `<div class="pg" style="--n:${idx.length}"><span>Page ${p}</span><div class="ticks">${idx.map(i => `<button data-i="${i}" aria-label="Line ${i+1}"></button>`).join("")}</div></div>`;
-}).join("") + `<div class="pg" style="--n:1.4"><span>End</span><div class="ticks"><button data-i="${END}" aria-label="The end"></button></div></div>`;
-prog.querySelectorAll("button").forEach(b => { ticks[+b.dataset.i] = b; b.onclick = () => { stopAuto(); go(+b.dataset.i, true); }; });
+}).join("") + `<div class="pg" style="--n:1.4"><span>End</span><div class="ticks"><button class="endt" data-i="${END}" aria-label="The end"></button></div></div>`;
+prog.querySelectorAll("button").forEach(b => { ticks[+b.dataset.i] = b; b.onclick = () => { clearTimeout(timer); go(+b.dataset.i, true); }; });
 $("#cast").innerHTML = ORDER.map(k => `<li style="--c:${CH[k].c}"><img src="${av(k)}" alt="">${CH[k].name}</li>`).join("");
+
+// ---------- practice helpers
+const isMine = i => !!part && i < END && L[i][0] === part;
+const solo = () => !!part && mode === "mine";
+const mineIdx = () => L.map((l, i) => l[0] === part ? i : -1).filter(i => i >= 0);
+const nextIdx = i => solo() ? (mineIdx().find(k => k > i) ?? END) : i + 1;
+const prevIdx = i => solo() ? ([...mineIdx()].reverse().find(k => k < i) ?? -1) : i - 1;
+const badge = (txt, listen) => { const t = $("#turn"); $("#turnImg").src = av(part); $("#turnTxt").textContent = txt; t.classList.toggle("listen", !!listen); t.classList.add("show"); };
 
 // ---------- audio
 function setRate() { au.defaultPlaybackRate = au.playbackRate = slow ? 0.75 : 1; }
-function playClip(i) {
-  au.src = urls[i]; setRate(); subDone = false;
+function playClip(i, cue = false) {
+  cuePlaying = cue;
+  au.src = urls[i]; setRate(); if (!cue) subDone = false;
   const pr = au.play(); if (pr) pr.catch(() => setPlaying(false));
 }
 function setPlaying(on) {
-  document.body.classList.toggle("playing", on);
+  document.body.classList.toggle("playing", on && !cuePlaying);
   $("#playIco").innerHTML = on ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : (au.ended || au.currentTime > 0.05 ? '<path d="M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/>' : '<path d="M8 5v14l11-7z"/>');
   $("#play").setAttribute("aria-label", on ? "Pause" : "Play this line");
 }
 au.addEventListener("play", () => setPlaying(true));
 au.addEventListener("pause", () => setPlaying(false));
 au.addEventListener("timeupdate", () => {
+  if (cuePlaying) return;
   const x = L[cur] && L[cur][7];
   if (x && x.sub && !subDone && au.currentTime >= x.sub[0] + ASSETS.pre[cur]) { subDone = true; show(x.sub.slice(1), x.sub[0] > 5 ? "slow" : "move"); }
 });
 au.addEventListener("ended", () => {
   setPlaying(false);
+  if (cuePlaying) { cuePlaying = false; return; }
   const x = L[cur] && L[cur][7];
   let wait = 450;
   if (x && x.after) { show(x.after, "move"); wait = x.hold; }
+  if (solo() && isMine(cur)) {
+    badge(`Your turn, ${CH[part].name}! Say it out loud.`);
+    $("#live").textContent = "Your turn. Say it out loud.";
+    if (auto) timer = setTimeout(() => go(nextIdx(cur), true), Math.max(3500, au.duration * 1000 / (slow ? 0.75 : 1) * 1.3 + 1500));
+    return;
+  }
   if (auto && cur < END && !isMine(cur)) timer = setTimeout(() => go(cur + 1, true), wait);
 });
 
 // ---------- navigation
-const isMine = i => part && i < END && L[i][0] === part;
 function go(i, play) {
   clearTimeout(timer);
   i = Math.max(0, Math.min(END, i));
+  if (solo() && i < END && !isMine(i)) i = mineIdx().find(k => k >= i) ?? END;
   if (wholePage) setWhole(false, false);
-  const prevI = cur; cur = i;
+  cur = i; cuePlaying = false;
   au.pause();
   document.querySelectorAll(".ln.cur,.endc.cur").forEach(e => e.classList.remove("cur","yours"));
   const el = $("#ln" + i); el.classList.add("cur");
   if (isMine(i)) el.classList.add("yours");
   ticks.forEach((t, k) => { t.classList.toggle("cur", k === i); t.classList.toggle("seen", k < i); });
-  $("#count").textContent = i < END ? `Line ${i+1} of ${END}` : "The end";
-  $("#prev").disabled = i === 0; $("#next").disabled = i === END;
+  if (i === END) $("#count").textContent = "The end";
+  else if (solo()) { const m = mineIdx(); $("#count").textContent = `${CH[part].name}'s line ${m.indexOf(i) + 1} of ${m.length}`; }
+  else $("#count").textContent = `Line ${i+1} of ${END}`;
+  $("#prev").disabled = prevIdx(i) < 0; $("#next").disabled = i === END;
   if (i === END) show([5]); else show(L[i].slice(2, 7));
-  // your turn
   const t = $("#turn");
-  if (isMine(i)) {
-    $("#turnImg").src = av(part); $("#turnTxt").textContent = `Your turn, ${CH[part].name}! Read it out loud.`;
-    t.classList.add("show");
+  if (isMine(i) && solo()) {
+    badge(play ? "Listen to your line…" : "Tap play to hear your line", true);
+    $("#live").textContent = `Your line: ${L[i][1]}`;
+  } else if (isMine(i)) {
+    badge(`Your turn, ${CH[part].name}! Read it out loud.`);
     $("#live").textContent = `Your turn. ${L[i][1]}`;
   } else { t.classList.remove("show"); $("#live").textContent = i < END ? `${CH[L[i][0]].name}: ${L[i][1]}` : "The end. What will the Narrator say next?"; }
-  scrollToLine(el);
+  scrollToLine(el.closest(".item") || el);
   setPlaying(false);
   if (i === END) { if (play) playClip(END); }
-  else if (play && !isMine(i)) playClip(i);
+  else if (play && (!isMine(i) || solo())) playClip(i);
   else { au.removeAttribute("src"); au.load(); setPlaying(false); }
   save();
 }
@@ -443,16 +495,16 @@ function scrollToLine(el) {
     if (r.top < sh + 8 || r.bottom > innerHeight - 8) window.scrollTo({top: scrollY + r.top - sh - 14, behavior: reduce ? "auto" : "smooth"});
   }
 }
-function stopAuto() { /* a tap on a line keeps auto-play as it is, but cancels a pending step */ clearTimeout(timer); }
 function togglePlay() {
   if (cur < 0) return;
   if (!au.paused) { au.pause(); clearTimeout(timer); return; }
   if (cur === END) { playClip(END); return; }
   if (au.getAttribute("src") && au.currentTime > 0 && !au.ended) { au.play().catch(()=>{}); return; }
+  if (solo() && isMine(cur)) badge("Listen to your line…", true);
   playClip(cur);
 }
-function next() { go(cur + 1, true); }
-function prev() { stopAuto(); go(cur - 1, true); }
+function next() { if (cur < END) go(nextIdx(cur), true); }
+function prev() { const p = prevIdx(cur); if (p >= 0) go(p, true); }
 $("#play").onclick = togglePlay;
 $("#next").onclick = next;
 $("#prev").onclick = prev;
@@ -463,7 +515,7 @@ stage.addEventListener("click", e => {
     for (let n = 1; n <= 6; n++) {
       const [x0,y0,x1,y1] = panelBox(curPage, n);
       if (x >= x0 && x <= x1 && y >= y0 && y <= y1) {
-        const i = L.findIndex(l => l[2] === curPage && (l[3] === n || (l[7] && ((l[7].sub && l[7].sub[2] === n) || (l[7].after && l[7].after[1] === n)))));
+        const i = L.findIndex((l, k) => (!solo() || isMine(k)) && l[2] === curPage && (l[3] === n || (l[7] && ((l[7].sub && l[7].sub[2] === n) || (l[7].after && l[7].after[1] === n)))));
         if (i >= 0) { go(i, true); return; }
       }
     }
@@ -479,7 +531,10 @@ function setWhole(on, apply = true) {
 $("#pageBtn").onclick = () => setWhole(!wholePage);
 const autoBtn = $("#auto");
 function setAuto(on) { auto = on; autoBtn.setAttribute("aria-checked", on); if (!on) clearTimeout(timer); }
-autoBtn.onclick = () => { setAuto(!auto); if (auto && au.paused && cur >= 0 && cur < END && !isMine(cur)) { if (au.ended) next(); else togglePlay(); } };
+autoBtn.onclick = () => {
+  setAuto(!auto);
+  if (auto && au.paused && cur >= 0 && cur < END && (!isMine(cur) || solo())) { if (au.ended && !cuePlaying) next(); else togglePlay(); }
+};
 function setSlow(on) { slow = on; $("#spN").setAttribute("aria-pressed", !on); $("#spS").setAttribute("aria-pressed", on); setRate(); save(); }
 $("#spN").onclick = () => setSlow(false); $("#spS").onclick = () => setSlow(true);
 setSlow(slow);
@@ -491,28 +546,38 @@ document.addEventListener("keydown", e => {
 });
 
 // ---------- part picker
-const picks = $("#picks");
+const picks = $("#picks"), modeBtns = [...document.querySelectorAll(".mode")];
 picks.innerHTML = ORDER.map(k => `<button class="pick" data-k="${k}" style="--c:${CH[k].c}"><img src="${av(k)}" alt="">${CH[k].name}<small>${L.filter(l => l[0] === k).length} lines</small></button>`).join("");
-let afterPick = null;
-function openPicker(then) {
-  afterPick = then || null;
-  picks.querySelectorAll(".pick").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === part));
-  $("#partOv").hidden = false; picks.querySelector(".pick").focus();
+let afterPick = null, pending = null;
+function markPicker() {
+  picks.querySelectorAll(".pick").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === pending));
+  modeBtns.forEach(b => { b.disabled = !pending; b.setAttribute("aria-pressed", !!pending && pending === part && b.dataset.m === mode); });
 }
-function setPart(k) {
-  part = k;
-  $("#partLbl").textContent = k ? CH[k].name : "My part";
+function openPicker(then) {
+  afterPick = then || null; pending = part;
+  markPicker();
+  $("#partOv").hidden = false; (picks.querySelector('[aria-pressed="true"]') || picks.querySelector(".pick")).focus();
+}
+function setPart(k, m = mode) {
+  part = k; mode = m;
   const pb = $("#partBtn"); pb.querySelector("img")?.remove();
-  if (k) { const im = document.createElement("img"); im.src = av(k); im.alt = ""; pb.prepend(im); pb.querySelector("svg").style.display = "none"; }
-  else pb.querySelector("svg").style.display = "";
-  document.querySelectorAll(".ln").forEach((b, i) => { b.querySelector(".tag").hidden = !isMine(i); ticks[i].classList.toggle("mine", isMine(i)); });
+  if (k) {
+    $("#partLbl").textContent = `${CH[k].name} · ${m === "mine" ? "my lines" : "with cast"}`;
+    const im = document.createElement("img"); im.src = av(k); im.alt = ""; pb.prepend(im); pb.querySelector("svg").style.display = "none";
+  } else { $("#partLbl").textContent = "Practice"; pb.querySelector("svg").style.display = ""; }
+  document.querySelectorAll(".item").forEach((it, i) => { it.classList.toggle("mine", isMine(i)); it.querySelector(".tag").hidden = !isMine(i) || solo(); ticks[i].classList.toggle("mine", isMine(i)); });
+  list.classList.toggle("solo", solo()); prog.classList.toggle("solo", solo());
+  $("#sTitle").textContent = solo() ? `${CH[k].name}'s lines` : "Script";
+  $("#sHint").textContent = solo() ? "Listen, then say it" : "Tap a line to hear it";
+  if (!solo() && !isMine(cur)) $("#turn").classList.remove("show");
   save();
 }
-picks.addEventListener("click", e => { const b = e.target.closest(".pick"); if (!b) return; choose(b.dataset.k); });
-function choose(k) {
-  setPart(k); $("#partOv").hidden = true;
+picks.addEventListener("click", e => { const b = e.target.closest(".pick"); if (!b) return; pending = b.dataset.k; markPicker(); modeBtns[0].focus(); });
+modeBtns.forEach(b => b.onclick = () => { if (pending) choose(pending, b.dataset.m); });
+function choose(k, m) {
+  setPart(k, m || mode); $("#partOv").hidden = true;
   const f = afterPick; afterPick = null;
-  if (f) f(); else if (cur >= 0) go(cur, false);
+  if (f) f(); else if (cur >= 0) { setAuto(true); go(solo() ? mineIdx()[0] : cur, true); }
 }
 $("#noPart").onclick = () => choose(null);
 $("#partClose").onclick = () => { $("#partOv").hidden = true; afterPick = null; };
@@ -542,7 +607,7 @@ function goHome() {
 }
 $("#homeBtn").onclick = goHome;
 $("#toStart").onclick = goHome;
-setPart(part);
+setPart(part, mode);
 // full screen / new tab
 const inFrame = (() => { try { return window.self !== window.top; } catch(e) { return true; } })();
 if (document.fullscreenEnabled) {
